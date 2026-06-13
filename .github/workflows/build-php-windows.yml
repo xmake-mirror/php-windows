@@ -48,8 +48,25 @@ jobs:
           path: ./dist/*.zip
           if-no-files-found: error
 
+  release:
+    name: Publish PHP ${{ matrix.version }} release
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["8.4.22", "8.5.7"]
+
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v7
+        with:
+          path: ./dist
+          pattern: php-${{ matrix.version }}-*
+          merge-multiple: true
+
       - name: Publish to release
-        if: steps.build.outcome == 'success' && github.event_name != 'pull_request'
         uses: ncipollo/release-action@v1
         with:
           tag: ${{ matrix.version }}
